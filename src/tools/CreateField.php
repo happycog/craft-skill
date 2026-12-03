@@ -3,7 +3,9 @@
 namespace happycog\craftmcp\tools;
 
 use Craft;
+use craft\fields\ContentBlock;
 use craft\helpers\UrlHelper;
+use craft\models\FieldLayoutTab;
 use happycog\craftmcp\exceptions\ModelSaveException;
 
 class CreateField
@@ -19,6 +21,9 @@ class CreateField
      *
      * After creating the field always link the user back to the field settings in the Craft control
      * panel so they can review and further configure the field in the context of the Craft UI.
+     *
+     * Content Block fields get their own field layout with a "Content" tab. The response includes its
+     * `fieldLayoutId`, so nested fields can be added with the field layout tools.
      *
      * @param array<string, mixed> $settings
      * @return array<string, mixed>
@@ -85,6 +90,12 @@ class CreateField
         
         // Create the field
         $field = $fieldsService->createField($fieldConfig);
+
+        // Craft only persists a Content Block layout that has tabs, so an empty one could never be edited
+        if ($field instanceof ContentBlock && $field->getFieldLayout()->getTabs() === []) {
+            $layout = $field->getFieldLayout();
+            $layout->setTabs([new FieldLayoutTab(['layout' => $layout, 'name' => 'Content', 'elements' => []])]);
+        }
         
         // Save the field
         throw_unless($fieldsService->saveField($field), ModelSaveException::class, $field);
@@ -92,7 +103,7 @@ class CreateField
         // Generate control panel URL
         $editUrl = UrlHelper::cpUrl('settings/fields/edit/' . $field->id);
         
-        return [
+        $result = [
             '_notes' => 'The field was successfully created. You can further configure it in the Craft control panel.',
             'fieldId' => $field->id,
             'name' => $field->name,
@@ -103,6 +114,13 @@ class CreateField
             'translationMethod' => $field->translationMethod,
             'editUrl' => $editUrl,
         ];
+
+        if ($field instanceof ContentBlock) {
+            $result['fieldLayoutId'] = $field->getFieldLayout()->id;
+            $result['_notes'] .= ' Add nested fields to this Content Block with the field layout tools, using its fieldLayoutId.';
+        }
+
+        return $result;
     }
     
     private function generateHandle(string $name): string

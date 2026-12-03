@@ -6,7 +6,10 @@ namespace happycog\craftmcp\actions;
 
 use Craft;
 use craft\base\FieldInterface;
+use craft\db\Table;
+use craft\fields\ContentBlock;
 use craft\fields\Matrix;
+use craft\helpers\Db;
 use craft\models\FieldLayout;
 use craft\models\FieldLayoutTab;
 use craft\fieldlayoutelements\CustomField as CustomFieldElement;
@@ -119,6 +122,15 @@ class FieldFormatter
                 }
                 $fieldData['blockTypes'] = $blockTypes;
             }
+        }
+
+        // Content Block fields own a single field layout instead of entry types
+        if ($field instanceof ContentBlock) {
+            $contentBlockLayout = $field->getFieldLayout();
+            $fieldData['fieldLayoutId'] = $contentBlockLayout->id ?? Db::idByUid(Table::FIELDLAYOUTS, $contentBlockLayout->uid);
+            $fieldData['fields'] = $depth >= 3
+                ? 'Maximum nesting depth reached'
+                : $this->formatFieldsForLayout($contentBlockLayout, $depth + 1);
         }
 
         return $fieldData;

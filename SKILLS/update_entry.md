@@ -92,6 +92,22 @@ Example with multiple blocks of different types:
 
 **Important:** When updating matrix fields, you must provide the complete array of blocks. The update is idempotent - it replaces all existing blocks with the provided array. To preserve existing blocks while adding new ones, first retrieve the current blocks with `get_entry`, then include them in your update along with the new blocks.
 
+**Content Block Fields:**
+A Content Block field holds a single group of nested fields. Pass an object with a `fields` key containing the nested values keyed by field handle. Use `get_fields` to see a Content Block's nested fields.
+
+```json
+{
+  "hero": {
+    "fields": {
+      "heroHeading": "Welcome",
+      "heroSummary": "A short introduction"
+    }
+  }
+}
+```
+
+Nested fields that are left out keep their current values.
+
 ## Return Value
 
 Returns an object containing:
