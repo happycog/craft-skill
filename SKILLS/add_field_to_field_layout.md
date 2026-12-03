@@ -10,7 +10,7 @@ Adds a custom field to an existing tab in a field layout with precise positionin
 
 ### Required Parameters
 
-- **fieldLayoutId** (integer): Field layout ID to modify
+- **fieldLayoutId** (integer): Field layout ID to modify. This can be an entry type's layout or a Content Block field's own layout (its `fieldLayoutId` from `create_field` or `get_fields`).
 - **fieldId** (integer): ID of the custom field to add
 - **tabName** (string): Name of the tab to add field to (must exist)
 - **position** (object): Positioning configuration

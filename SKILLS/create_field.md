@@ -27,7 +27,7 @@ Creates a new custom field in Craft CMS. Fields define content structure and dat
 
 ## Return Value
 
-Returns field ID, handle, type, and configuration details, plus a control panel URL to review and further configure the field.
+Returns field ID, handle, type, and configuration details, plus a control panel URL to review and further configure the field. Content Block fields also return a `fieldLayoutId` for their own field layout.
 
 ## Example Usage
 
@@ -49,9 +49,9 @@ Returns field ID, handle, type, and configuration details, plus a control panel 
 }
 ```
 
-### Matrix Field (Flexible Content Blocks)
+### Matrix Field (Repeatable Nested Entries)
 
-Matrix fields allow flexible, repeatable content blocks with nested fields. Before creating a Matrix field, you must first create entry types that will serve as block types.
+Matrix fields allow flexible, repeatable blocks with nested fields, where each block is an entry of one of the field's entry types. For a single, non-repeating group of fields, use a Content Block field instead. Before creating a Matrix field, you must first create entry types that will serve as block types.
 
 **Step 1: Create Entry Types for Block Types**
 
@@ -108,6 +108,38 @@ POST /api/fields
 - **createButtonLabel** (string, optional): Custom label for "Add Entry" button
 - **entryTypes** (array, required): Array of entry type configurations. Each must have:
   - **uid** (string, required): The UID of an existing entry type to use as a block type
+
+### Content Block Field
+
+A Content Block field (`craft\\fields\\ContentBlock`, Craft 5.8+) holds exactly one group of nested fields. Unlike a Matrix field it does not use entry types: it has its own field layout, edited with the same field layout tools used for entry types.
+
+**Step 1: Create the Content Block field**
+
+```json
+POST /api/fields
+{
+  "name": "Hero",
+  "handle": "hero",
+  "type": "craft\\fields\\ContentBlock",
+  "settings": {
+    "viewMode": "grouped"
+  }
+}
+```
+
+The field is created with an empty "Content" tab, and the response includes its `fieldLayoutId`.
+
+**Step 2: Add nested fields to its layout**
+
+Create the nested fields with `create_field`, then add them with `add_field_to_field_layout`, passing the Content Block's `fieldLayoutId` and `"tabName": "Content"`. Tabs and UI elements work the same way through `add_tab_to_field_layout` and `add_ui_element_to_field_layout`. Changes are saved on the Content Block field itself.
+
+**Step 3: Add the Content Block field to an entry type's field layout** with `add_field_to_field_layout`, like any other field.
+
+#### Content Block Field Settings
+
+- **viewMode** (string, optional): How the nested fields are displayed. Options: `"grouped"` (default), `"pane"`, `"inline"`
+
+`get_fields` and `get_entry_types` list a Content Block's nested fields under `fields`, along with its `fieldLayoutId`.
 
 ### Other Common Field Types
 
@@ -195,6 +227,7 @@ POST /api/fields
 - Field settings vary significantly by field type - consult Craft CMS documentation for specific field type settings
 - For Matrix fields, entry types must be created first using `create_entry_type`
 - Matrix field entry types are referenced by their `uid` property
+- Content Block fields do not use entry types; add nested fields to the `fieldLayoutId` returned when the field is created
 - **For Entries fields**: The `sources` array must contain section UIDs (not IDs) in the format `"section:{uid}"`. Use `get_sections` to retrieve section UIDs.
 - After creation, fields must be added to field layouts to appear in entry forms (use `add_field_to_field_layout`)
 - The response includes an `editUrl` pointing to the field settings in the Craft control panel for further configuration

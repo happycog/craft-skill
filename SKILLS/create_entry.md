@@ -92,6 +92,20 @@ Example with multiple blocks of different types:
 }
 ```
 
+**Content Block Fields:**
+A Content Block field holds a single group of nested fields. Pass an object with a `fields` key containing the nested values keyed by field handle. Use `get_fields` to see a Content Block's nested fields.
+
+```json
+{
+  "hero": {
+    "fields": {
+      "heroHeading": "Welcome",
+      "heroSummary": "A short introduction"
+    }
+  }
+}
+```
+
 ## Return Value
 
 Returns an object containing:

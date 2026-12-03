@@ -61,7 +61,8 @@ class GetFieldTypes
             'craft\fields\Categories' => 'Relationship to categories',
             'craft\fields\Users' => 'Relationship to users',
             'craft\fields\Tags' => 'Tag assignment and creation',
-            'craft\fields\Matrix' => 'Flexible content blocks with nested fields',
+            'craft\fields\Matrix' => 'Repeatable nested entries, each using one of the field\'s entry types',
+            'craft\fields\ContentBlock' => 'A single group of nested fields with its own field layout',
             'craft\fields\Table' => 'Tabular data with rows and columns',
             'craft\fields\Color' => 'Color picker for hex color values',
         ];
